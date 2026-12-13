@@ -1,0 +1,94 @@
+/*
+ * Orbis Folio Charts — design tokens (SPEC §3).
+ * Single source of truth: no component may hard-code a colour, radius,
+ * shadow or font stack. Values are the dark-text floor described in the spec
+ * (--text-secondary on --bg-surface), never lighter than --text-muted for body
+ * copy.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* ---------- Backgrounds ---------- */
+  --bg-void: #070812;
+  --bg-surface: #101326;
+  --bg-elevated: #181d36;
+  --bg-input: #0c0f1f;
+  --bg-scrim: rgb(7 8 18 / 82%);
+
+  /* ---------- Borders ---------- */
+  --border-subtle: #1f2542;
+  --border-strong: #2c3357;
+  --border-glow: rgb(0 229 255 / 45%);
+
+  /* ---------- Text hierarchy ---------- */
+  --text-primary: #f2f4ff;
+  --text-secondary: #98a2c8;
+  --text-muted: #6d7699;
+  --text-inverse: #070812;
+
+  /* ---------- Neon accents ---------- */
+  --neon-cyan: #00e5ff;
+  --neon-magenta: #ff2d95;
+  --neon-violet: #a855f7;
+  --neon-lime: #b6ff3d;
+  --neon-amber: #ffb020;
+  --neon-red: #ff4d6d;
+
+  /* ---------- Account identity ---------- */
+  --account-taxable: #00e5ff;
+  --account-roth: #ff2d95;
+  --account-traditional: #a855f7;
+
+  /* ---------- Chart ramp ---------- */
+  --chart-1: #00e5ff;
+  --chart-2: #ff2d95;
+  --chart-3: #a855f7;
+  --chart-4: #b6ff3d;
+  --chart-5: #ffb020;
+  --chart-6: #4d8dff;
+  --chart-7: #22d3a8;
+  --chart-8: #ff6f61;
+
+  /* ---------- Typography ---------- */
+  --font-display: "Orbitron", "Space Grotesk", system-ui, sans-serif;
+  --font-ui: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", "Menlo", monospace;
+
+  --text-xs: 0.75rem; /* 12px — floor for numerics at 390px width */
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-hero: 2.5rem;
+
+  /* ---------- Radii ---------- */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  /* ---------- Glow shadows ---------- */
+  --glow-cyan: 0 0 12px rgb(0 229 255 / 35%), 0 0 32px rgb(0 229 255 / 15%);
+  --glow-magenta: 0 0 12px rgb(255 45 149 / 35%), 0 0 32px rgb(255 45 149 / 15%);
+  --glow-soft: 0 8px 24px rgb(0 0 0 / 45%), 0 0 0 1px var(--border-subtle);
+
+  /* ---------- Motion ---------- */
+  --transition-glow: 160ms ease;
+  --transition-fast: 90ms ease;
+
+  /* ---------- Layout ---------- */
+  --tap-target: 44px;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+
+  /* iOS safe-area insets (viewport-fit=cover) */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}

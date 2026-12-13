@@ -1,0 +1,23 @@
+# Strings that must appear in the built bundle.
+#
+# This is the regression test for "shipped but unreachable": a component that no
+# one mounts is tree-shaken out, the gate stays green, and the feature does not
+# exist in the app. Add one line per user-facing feature that is actually mounted.
+Orbis Folio
+Read Aloud
+Add holding
+By Account
+By Ticker
+Taxable
+Roth IRA
+Drift
+Review Holdings
+Save All
+Export JSON
+Import JSON
+Clear all data
+Privacy mode
+Settings
+Refresh
+PRICES CURRENT
+STALE

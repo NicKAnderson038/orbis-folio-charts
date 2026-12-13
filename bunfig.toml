@@ -1,0 +1,6 @@
+# Test discovery is limited to src/ so the reference implementation under
+# spec/validated/ (whose imports point at its own sibling files, not the app)
+# is never executed by the gate. spec/validated stays in the repo as the
+# authoritative reference for T2–T5.
+[test]
+root = "./src"

@@ -1,0 +1,193 @@
+/*
+ * VoiceControlBar — colours, radii, spacing, fonts and glows come from the
+ * token block (src/styles/variables.css). No component may hard-code them.
+ */
+
+.bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glow-soft);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+}
+
+.controls {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+
+.slot {
+  display: inline-flex;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: var(--tap-target);
+  min-height: var(--tap-target);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    box-shadow var(--transition-glow),
+    background var(--transition-glow),
+    color var(--transition-glow),
+    border-color var(--transition-glow);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--neon-cyan);
+  outline-offset: 2px;
+}
+
+.dictate {
+  composes: button;
+  flex: 1 1 auto;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-glow);
+  color: var(--neon-cyan);
+}
+
+.dictate:hover:not(:disabled) {
+  box-shadow: var(--glow-cyan);
+}
+
+.dictateListening {
+  background: var(--neon-cyan);
+  border-color: var(--neon-cyan);
+  color: var(--text-inverse);
+  box-shadow: var(--glow-cyan);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.readAloud {
+  composes: button;
+  flex: 0 0 auto;
+  background: var(--bg-input);
+  border: 1px solid var(--border-strong);
+  color: var(--neon-violet);
+}
+
+.readAloud:hover:not(:disabled) {
+  box-shadow: var(--glow-magenta);
+}
+
+.readAloudActive {
+  background: var(--neon-violet);
+  border-color: var(--neon-violet);
+  color: var(--text-inverse);
+  box-shadow: var(--glow-magenta);
+}
+
+.button:disabled {
+  background: var(--bg-input);
+  border-color: var(--border-subtle);
+  color: var(--text-muted);
+  cursor: not-allowed;
+  box-shadow: none;
+  animation: none;
+}
+
+.micIcon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+.echo {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-height: var(--space-5);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+.echoLabel {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.transcript {
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+  /* The echo sits beside an upper-cased label; showing the recogniser's own casing
+     read as a defect. Tickers are upper-case everywhere in this app. */
+  text-transform: uppercase;
+}
+
+.interim {
+  text-transform: uppercase;
+  color: var(--neon-cyan);
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
+.placeholder {
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.hint {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--neon-amber);
+}
+
+.error {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--neon-magenta);
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    box-shadow: var(--glow-cyan);
+  }
+
+  50% {
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+
+  .dictateListening {
+    animation: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .controls {
+    flex-wrap: wrap;
+  }
+
+  .readAloud {
+    flex: 1 1 100%;
+  }
+}

@@ -1,0 +1,48 @@
+.filter {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0 0 0.75rem;
+}
+
+.pill {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent-1, #38f0c8) 35%, transparent);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background 120ms ease,
+    box-shadow 120ms ease,
+    border-color 120ms ease;
+}
+
+.pill[aria-pressed="false"] {
+  opacity: 0.55;
+}
+
+.on {
+  border-color: var(--accent-1, #38f0c8);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent-1, #38f0c8) 60%, transparent),
+    0 0 18px color-mix(in srgb, var(--accent-1, #38f0c8) 25%, transparent);
+}
+
+.pill:focus-visible {
+  outline: 2px solid var(--accent-1, #38f0c8);
+  outline-offset: 2px;
+}
+
+.refusal {
+  margin: 0 0 0.5rem;
+  min-height: 1rem;
+  font-size: 0.74rem;
+  color: var(--accent-3, #ff4d9d);
+}
