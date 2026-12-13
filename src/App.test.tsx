@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import "fake-indexeddb/auto";
 
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, test } from "vite-plus/test";
 
 import App from "./App";
@@ -260,4 +260,46 @@ test("saving a key and pressing Refresh fetches prices into the list", async () 
   } finally {
     globalThis.fetch = realFetch;
   }
+});
+
+test("a holding can be deleted, and cancelling deletes nothing", async () => {
+  const addHolding = async (ticker: string, shares: string) => {
+    fireEvent.click(await screen.findByRole("button", { name: /add holding/i }));
+    fireEvent.change((await screen.findByPlaceholderText("VOO")) as HTMLInputElement, {
+      target: { value: ticker },
+    });
+    fireEvent.change(screen.getByPlaceholderText("10") as HTMLInputElement, {
+      target: { value: shares },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /^save$/i }));
+    await waitFor(() => expect(screen.queryByPlaceholderText("VOO")).toBeNull(), SETTLE);
+  };
+
+  render(<App />);
+  await addHolding("SPY", "1");
+  await addHolding("IWM", "2");
+
+  // Both cards are present, collapsed; open the IWM one.
+  const iwm = await screen.findByText("IWM");
+  const details = iwm.closest("details") as HTMLElement | null;
+  if (!details) throw new Error("IWM card not found");
+  fireEvent.click(details.querySelector("summary") as HTMLElement);
+
+  // Delete asks for confirmation; cancelling leaves the row alone.
+  // (Indexed access is `T | undefined` under noUncheckedIndexedAccess, so unwrap it.)
+  const [askDelete] = within(details).getAllByRole("button", { name: /^delete$/i });
+  if (!askDelete) throw new Error("Delete button missing");
+  fireEvent.click(askDelete);
+  fireEvent.click(within(details).getByRole("button", { name: /^cancel$/i }));
+  expect(screen.queryByText("IWM")).not.toBeNull();
+
+  // Now confirm.
+  const [askDeleteAgain] = within(details).getAllByRole("button", { name: /^delete$/i });
+  if (!askDeleteAgain) throw new Error("Delete button missing");
+  fireEvent.click(askDeleteAgain);
+  // In confirm mode the row shows exactly one Delete (the confirm) plus Cancel.
+  fireEvent.click(within(details).getByRole("button", { name: /^delete$/i }));
+
+  await waitFor(() => expect(screen.queryByText("IWM")).toBeNull(), SETTLE);
+  expect(screen.queryByText("SPY")).not.toBeNull();
 });

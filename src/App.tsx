@@ -192,6 +192,32 @@ export default function App() {
     }
   }
 
+  /**
+   * Delete one account's row. `tickerMeta` is deliberately left alone: it is shared by
+   * every account holding that ticker, and keeping it means the price is still there if
+   * the ticker is re-added. A position disappears once its last account row is gone.
+   */
+  async function deleteHolding(ticker: string, account: AccountType): Promise<void> {
+    if (!collections) return;
+    const id = `${account}:${ticker}`;
+    try {
+      collections.holdings.delete(id);
+    } catch (error) {
+      console.error("[orbis-folio] delete failed", error);
+      return;
+    }
+    // A queued dictation for the row that just vanished must not reopen prefilled.
+    setLastParsed((current) =>
+      current &&
+      typeof current.ticker === "string" &&
+      current.ticker.toUpperCase() === ticker.toUpperCase() &&
+      current.account === account
+        ? null
+        : current,
+    );
+    setPrefill(null);
+  }
+
   function persistSettings(patch: {
     activeAccounts?: AccountType[];
     privacyMode?: boolean;
@@ -396,6 +422,9 @@ export default function App() {
             formatValue={formatUsd}
             formatShares={formatShares}
             onEdit={openEdit}
+            onDelete={(position, account) => {
+              void deleteHolding(position.ticker, account);
+            }}
             privacyMode={privacyMode}
           />
         </section>

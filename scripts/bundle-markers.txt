@@ -21,3 +21,4 @@ Settings
 Refresh
 PRICES CURRENT
 STALE
+Delete

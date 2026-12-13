@@ -97,3 +97,32 @@
   opacity: 0.7;
   font-variant-numeric: tabular-nums;
 }
+
+/* Two-step confirm: destructive, no window.confirm, no undo. */
+.delete,
+.confirmDelete {
+  min-height: 32px;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  opacity: 0.75;
+}
+
+.delete:hover {
+  opacity: 1;
+  border-color: color-mix(in srgb, #ff6b6b 55%, transparent);
+  color: #ff8f8f;
+}
+
+.confirmDelete {
+  border-color: #ff6b6b;
+  color: #ff8f8f;
+  opacity: 1;
+}

@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import { ACCOUNT_LABELS } from "../../lib/accountSlices";
 import { ACCOUNT_TYPES } from "../../types/portfolio";
 import type { AccountType, AggregatedPosition } from "../../types/portfolio";
@@ -9,6 +11,8 @@ export interface HoldingsListProps {
   formatShares: (value: number) => string;
   /** Edit one account's row for a ticker; opens the holding modal prefilled. */
   onEdit: (position: AggregatedPosition, account: AccountType, shares: number) => void;
+  /** Delete one account's row. The caller decides what happens when it was the last. */
+  onDelete: (position: AggregatedPosition, account: AccountType) => void;
   /** SPEC §16: blurred dollars, visible shares. */
   privacyMode?: boolean;
 }
@@ -22,8 +26,12 @@ export function HoldingsList({
   formatValue,
   formatShares,
   onEdit,
+  onDelete,
   privacyMode = false,
 }: HoldingsListProps) {
+  /** `${ticker}:${account}` of the row awaiting confirmation — deleting is not undoable. */
+  const [confirming, setConfirming] = useState<string | null>(null);
+
   if (positions.length === 0) {
     return <p className={styles.empty}>No holdings yet.</p>;
   }
@@ -58,19 +66,52 @@ export function HoldingsList({
                   {ACCOUNT_TYPES.map((account) => {
                     const shares = position.accountBreakdown[account] ?? 0;
                     if (shares <= 0) return null;
+                    const rowKey = `${position.ticker}:${account}`;
+                    const isConfirming = confirming === rowKey;
                     return (
                       <li key={account} className={styles.accountRow}>
                         <span className={styles.accountName}>{ACCOUNT_LABELS[account]}</span>
                         <span className={`${styles.accountShares} numeric`} data-numeric>
                           {formatShares(shares)}
                         </span>
-                        <button
-                          type="button"
-                          className={styles.edit}
-                          onClick={() => onEdit(position, account, shares)}
-                        >
-                          Edit
-                        </button>
+                        {isConfirming ? (
+                          <>
+                            <button
+                              type="button"
+                              className={styles.confirmDelete}
+                              onClick={() => {
+                                setConfirming(null);
+                                onDelete(position, account);
+                              }}
+                            >
+                              Delete
+                            </button>
+                            <button
+                              type="button"
+                              className={styles.edit}
+                              onClick={() => setConfirming(null)}
+                            >
+                              Cancel
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              className={styles.edit}
+                              onClick={() => onEdit(position, account, shares)}
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              className={styles.delete}
+                              onClick={() => setConfirming(rowKey)}
+                            >
+                              Delete
+                            </button>
+                          </>
+                        )}
                       </li>
                     );
                   })}
