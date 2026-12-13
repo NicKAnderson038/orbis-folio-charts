@@ -193,25 +193,22 @@ export default function App() {
   }
 
   /**
-   * Delete one account's row. `tickerMeta` is deliberately left alone: it is shared by
-   * every account holding that ticker, and keeping it means the price is still there if
-   * the ticker is re-added. A position disappears once its last account row is gone.
+   * Delete a position: every account row that holds the ticker, since the action lives
+   * on the card rather than the account row. `tickerMeta` is deliberately left alone —
+   * it survives a re-add, and deleting it would take the price with it.
    */
-  async function deleteHolding(ticker: string, account: AccountType): Promise<void> {
+  async function deleteHolding(ticker: string): Promise<void> {
     if (!collections) return;
-    const id = `${account}:${ticker}`;
+    const rows = portfolio.holdings.filter((row) => row.ticker === ticker);
     try {
-      collections.holdings.delete(id);
+      for (const row of rows) collections.holdings.delete(row.id);
     } catch (error) {
       console.error("[orbis-folio] delete failed", error);
       return;
     }
-    // A queued dictation for the row that just vanished must not reopen prefilled.
+    // A queued dictation for the ticker that just vanished must not reopen prefilled.
     setLastParsed((current) =>
-      current &&
-      typeof current.ticker === "string" &&
-      current.ticker.toUpperCase() === ticker.toUpperCase() &&
-      current.account === account
+      current && typeof current.ticker === "string" && current.ticker.toUpperCase() === ticker
         ? null
         : current,
     );
@@ -332,7 +329,13 @@ export default function App() {
     setBatchItems(null);
   }
 
-  function openEdit(position: AggregatedPosition, account: AccountType, shares: number): void {
+  function openEdit(position: AggregatedPosition): void {
+    // The card is ticker-level, the modal is account-level: prefill the account the
+    // user is most likely editing — the one holding the largest slice.
+    const { account, shares } = ACCOUNT_TYPES.map((type) => ({
+      account: type,
+      shares: position.accountBreakdown[type] ?? 0,
+    })).reduce((best, row) => (row.shares > best.shares ? row : best));
     setPrefill(editPrefill(position, account, shares));
     setAddOpen(true);
   }
@@ -422,8 +425,8 @@ export default function App() {
             formatValue={formatUsd}
             formatShares={formatShares}
             onEdit={openEdit}
-            onDelete={(position, account) => {
-              void deleteHolding(position.ticker, account);
+            onDelete={(position) => {
+              void deleteHolding(position.ticker);
             }}
             privacyMode={privacyMode}
           />

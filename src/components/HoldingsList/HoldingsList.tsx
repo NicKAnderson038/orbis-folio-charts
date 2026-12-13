@@ -2,17 +2,17 @@ import { useState } from "react";
 
 import { ACCOUNT_LABELS } from "../../lib/accountSlices";
 import { ACCOUNT_TYPES } from "../../types/portfolio";
-import type { AccountType, AggregatedPosition } from "../../types/portfolio";
+import type { AggregatedPosition } from "../../types/portfolio";
 import styles from "./HoldingsList.module.css";
 
 export interface HoldingsListProps {
   positions: readonly AggregatedPosition[];
   formatValue: (value: number) => string;
   formatShares: (value: number) => string;
-  /** Edit one account's row for a ticker; opens the holding modal prefilled. */
-  onEdit: (position: AggregatedPosition, account: AccountType, shares: number) => void;
-  /** Delete one account's row. The caller decides what happens when it was the last. */
-  onDelete: (position: AggregatedPosition, account: AccountType) => void;
+  /** Edit a position; the caller picks the account row to prefill. */
+  onEdit: (position: AggregatedPosition) => void;
+  /** Delete a position — every account row that holds the ticker. */
+  onDelete: (position: AggregatedPosition) => void;
   /** SPEC §16: blurred dollars, visible shares. */
   privacyMode?: boolean;
 }
@@ -29,7 +29,7 @@ export function HoldingsList({
   onDelete,
   privacyMode = false,
 }: HoldingsListProps) {
-  /** `${ticker}:${account}` of the row awaiting confirmation — deleting is not undoable. */
+  /** Ticker whose card is awaiting confirmation — deleting is not undoable. */
   const [confirming, setConfirming] = useState<string | null>(null);
 
   if (positions.length === 0) {
@@ -41,6 +41,7 @@ export function HoldingsList({
       {positions.map((position) => {
         const drift = position.driftPct;
         const hasDrift = typeof drift === "number" && Number.isFinite(drift);
+        const isConfirming = confirming === position.ticker;
         return (
           <li key={position.ticker}>
             <details className={styles.card}>
@@ -58,6 +59,33 @@ export function HoldingsList({
               </summary>
 
               <div className={styles.body}>
+                <div className={styles.cardActions}>
+                  <button type="button" className={styles.edit} onClick={() => onEdit(position)}>
+                    Edit
+                  </button>
+                  {isConfirming ? (
+                    // One button, not a pair: clicking it is the confirmation.
+                    <button
+                      type="button"
+                      className={styles.confirmDelete}
+                      onClick={() => {
+                        setConfirming(null);
+                        onDelete(position);
+                      }}
+                    >
+                      Confirm delete
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className={styles.delete}
+                      onClick={() => setConfirming(position.ticker)}
+                    >
+                      Delete
+                    </button>
+                  )}
+                </div>
+
                 {position.name.trim() ? (
                   <p className={styles.name}>{position.name.trim()}</p>
                 ) : null}
@@ -66,52 +94,12 @@ export function HoldingsList({
                   {ACCOUNT_TYPES.map((account) => {
                     const shares = position.accountBreakdown[account] ?? 0;
                     if (shares <= 0) return null;
-                    const rowKey = `${position.ticker}:${account}`;
-                    const isConfirming = confirming === rowKey;
                     return (
                       <li key={account} className={styles.accountRow}>
                         <span className={styles.accountName}>{ACCOUNT_LABELS[account]}</span>
                         <span className={`${styles.accountShares} numeric`} data-numeric>
                           {formatShares(shares)}
                         </span>
-                        {isConfirming ? (
-                          <>
-                            <button
-                              type="button"
-                              className={styles.confirmDelete}
-                              onClick={() => {
-                                setConfirming(null);
-                                onDelete(position, account);
-                              }}
-                            >
-                              Delete
-                            </button>
-                            <button
-                              type="button"
-                              className={styles.edit}
-                              onClick={() => setConfirming(null)}
-                            >
-                              Cancel
-                            </button>
-                          </>
-                        ) : (
-                          <>
-                            <button
-                              type="button"
-                              className={styles.edit}
-                              onClick={() => onEdit(position, account, shares)}
-                            >
-                              Edit
-                            </button>
-                            <button
-                              type="button"
-                              className={styles.delete}
-                              onClick={() => setConfirming(rowKey)}
-                            >
-                              Delete
-                            </button>
-                          </>
-                        )}
                       </li>
                     );
                   })}

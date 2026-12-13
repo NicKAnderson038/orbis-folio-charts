@@ -262,7 +262,7 @@ test("saving a key and pressing Refresh fetches prices into the list", async () 
   }
 });
 
-test("a holding can be deleted, and cancelling deletes nothing", async () => {
+test("a holding card deletes its whole position after one confirmation", async () => {
   const addHolding = async (ticker: string, shares: string) => {
     fireEvent.click(await screen.findByRole("button", { name: /add holding/i }));
     fireEvent.change((await screen.findByPlaceholderText("VOO")) as HTMLInputElement, {
@@ -279,27 +279,26 @@ test("a holding can be deleted, and cancelling deletes nothing", async () => {
   await addHolding("SPY", "1");
   await addHolding("IWM", "2");
 
-  // Both cards are present, collapsed; open the IWM one.
   const iwm = await screen.findByText("IWM");
   const details = iwm.closest("details") as HTMLElement | null;
   if (!details) throw new Error("IWM card not found");
   fireEvent.click(details.querySelector("summary") as HTMLElement);
 
-  // Delete asks for confirmation; cancelling leaves the row alone.
-  // (Indexed access is `T | undefined` under noUncheckedIndexedAccess, so unwrap it.)
-  const [askDelete] = within(details).getAllByRole("button", { name: /^delete$/i });
-  if (!askDelete) throw new Error("Delete button missing");
+  // Card actions live in the expanded card: Edit beside Delete.
+  const edit = within(details).getByRole("button", { name: /^edit$/i });
+  const askDelete = within(details).getByRole("button", { name: /^delete$/i });
+  expect(edit).not.toBeNull();
+  expect(askDelete).not.toBeNull();
+
+  // Delete turns into a single confirmation button — there is no Cancel.
   fireEvent.click(askDelete);
-  fireEvent.click(within(details).getByRole("button", { name: /^cancel$/i }));
-  expect(screen.queryByText("IWM")).not.toBeNull();
+  const confirm = within(details).getByRole("button", { name: /^confirm delete$/i });
+  expect(confirm).not.toBeNull();
+  expect(within(details).queryByRole("button", { name: /^cancel$/i })).toBeNull();
 
-  // Now confirm.
-  const [askDeleteAgain] = within(details).getAllByRole("button", { name: /^delete$/i });
-  if (!askDeleteAgain) throw new Error("Delete button missing");
-  fireEvent.click(askDeleteAgain);
-  // In confirm mode the row shows exactly one Delete (the confirm) plus Cancel.
-  fireEvent.click(within(details).getByRole("button", { name: /^delete$/i }));
+  fireEvent.click(confirm);
 
+  // The whole position goes; the other ticker is untouched.
   await waitFor(() => expect(screen.queryByText("IWM")).toBeNull(), SETTLE);
   expect(screen.queryByText("SPY")).not.toBeNull();
 });
